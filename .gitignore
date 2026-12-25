@@ -1,0 +1,24 @@
+# Secrets and local state
+.env
+*.db
+*.sqlite
+*.sqlite3
+queue.json
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+*.swp
+
+# Heavy local fixtures (keep at most one small curated fixture)
+sample_data/
+sampledata/
+sample_data_2weeks/
