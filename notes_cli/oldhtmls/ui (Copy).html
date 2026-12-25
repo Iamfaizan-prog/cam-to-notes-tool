@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>notes — Class Whiteboard Organizer</title>
+<style>
+  :root {
+    --paper: #f2ede3;
+    --paper-2: #e9e2d4;
+    --sheet: #fbf8f1;
+    --sheet-2: #f6f1e7;
+    --ink: #1c1915;
+    --ink-2: #4f473c;
+    --muted: #786f60;
+    --line: rgba(28, 25, 21, 0.11);
+    --line-strong: rgba(28, 25, 21, 0.2);
+    --accent: #b8432a;
+    --accent-deep: #96331f;
+    --accent-soft: rgba(184, 67, 42, 0.09);
+    --ok: #2e6a4e;
+    --ok-soft: rgba(46, 106, 78, 0.1);
+    --warn: #8d5c15;
+    --warn-soft: rgba(176, 124, 36, 0.13);
+    --danger: #a02c26;
+    --danger-soft: rgba(160, 44, 38, 0.1);
+    --sidebar: #1e1b17;
+    --sidebar-ink: #f0e9dc;
+    --sidebar-muted: #a69c8b;
+    --sidebar-line: rgba(240, 233, 220, 0.12);
+    --shadow-sm: 0 1px 2px rgba(28, 25, 21, 0.05);
+    --shadow-md: 0 14px 38px rgba(28, 25, 21, 0.12), 0 2px 6px rgba(28, 25, 21, 0.05);
+    --font-ui: "Avenir Next", "Segoe UI", "Lato", system-ui, -apple-system, sans-serif;
+    --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "Linux Libertine O", Georgia, serif;
+    --font-mono: "JetBrains Mono", "IBM Plex Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgba(184, 67, 42, 0.18); }
+  .hidden { display: none !important; }
+
+  /* --- typography --- */
+  h1, h2, h3, h4 { margin: 0 0 12px; font-weight: 500; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  h1 { font-size: 34px; }
+  h2 { font-size: 28px; }
+  h3 { font-size: 20px; }
+  h4 { font-size: 15px; font-weight: 600; }
+  p { margin: 0 0 12px; }
+  a { color: var(--accent-deep); }
+
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 32px;
+    margin: 4px 0 24px;
+  }
+  .page-head.compact { align-items: center; }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: var(--accent-deep);
+  }
+  .rule {
+    display: inline-block;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .lead {
+    max-width: 58ch;
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .muted { color: var(--muted); font-size: 13px; }
+
+  /* --- app shell --- */
+  .app-shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 256px;
+    flex-shrink: 0;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px 16px 20px;
+    background: var(--sidebar);
+    color: var(--sidebar-ink);
+    border-right: 1px solid rgba(0, 0, 0, 0.25);
+  }
+  .brand {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 2px 8px 20px;
+    border-bottom: 1px solid var(--sidebar-line);
+  }
+  .brand-mark {
+    width: 3px;
+    height: 38px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    border-radius: 3px;
+    background: #dc7658;
+  }
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.005em;
+    color: #f7f1e5;
+  }
+  .brand-sub {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    color: var(--sidebar-muted);
+  }
+  .nav-links { display: grid; gap: 2px; }
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 38px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #c9c0b0;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+  .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.75; }
+  .nav-item:hover { background: rgba(247, 241, 229, 0.06); color: #f7f1e5; }
+  .nav-item.active { background: rgba(247, 241, 229, 0.09); color: #fffaf0; }
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 11px;
+    bottom: 11px;
+    width: 2px;
+    border-radius: 2px;
+    background: #e17b5d;
+  }
+  .nav-item.active svg { opacity: 1; }
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--sidebar-line);
+    display: grid;
+    gap: 6px;
+  }
+  .sidebar-footer button.soft {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 12px;
+    background: transparent;
+    border-color: transparent;
+    color: #cfc6b6;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .sidebar-footer button.soft:hover {
+    background: rgba(247, 241, 229, 0.07);
+    border-color: transparent;
+    color: #fffaf0;
+  }
+  .sidebar-footer button svg { width: 16px; height: 16px; opacity: 0.8; }
+
+  .content {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 32px 36px 112px;
+  }
+  main > section:not(.hidden) { animation: rise 0.34s var(--ease) both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* --- controls --- */
+  button, .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--sheet);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.12s var(--ease);
+  }
+  button:hover, .btn:hover { background: var(--paper-2); border-color: rgba(28, 25, 21, 0.28); }
+  button:active, .btn:active { transform: scale(0.98); }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  button svg, .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: #fffaf5; }
+  button.primary:hover, .btn.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+  button.soft { background: transparent; border-color: var(--line-strong); color: var(--ink); }
+  button.soft:hover { background: var(--paper-2); }
+  button.danger { background: transparent; border-color: rgba(160, 44, 38, 0.28); color: var(--danger); }
+  button.danger:hover { background: var(--danger-soft); border-color: rgba(160, 44, 38, 0.4); }
+  button.icon-btn { width: 34px; min-height: 34px; padding: 0; }
+
+  input, select, textarea {
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    color: var(--ink);
+    background: #fffdf9;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    min-height: 38px;
+    padding: 0 11px;
+    transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease), background-color 0.16s var(--ease);
+  }
+  textarea { padding: 10px 12px; line-height: 1.5; min-height: 84px; resize: vertical; }
+  input::placeholder, textarea::placeholder { color: #9b9283; }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(184, 67, 42, 0.14);
+    background: #ffffff;
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23786f60' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px;
+  }
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-height: 0;
+    padding: 0;
+    accent-color: var(--accent);
+    border-radius: 4px;
+    vertical-align: middle;
+  }
+  input[type="date"], input[type="time"] { font-family: var(--font-mono); font-size: 12.5px; }
+
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+
+  /* --- surfaces --- */
+  .card {
+    margin-bottom: 20px;
+    padding: 24px;
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .subcard {
+    margin-bottom: 16px;
+    padding: 20px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .subcard h4 { margin-bottom: 12px; font-family: var(--font-display); font-size: 18px; font-weight: 500; }
+  .banner {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--sheet);
+    color: var(--ink-2);
+    font-size: 13.5px;
+    white-space: pre-line;
+  }
+  .banner.ok { background: var(--ok-soft); border-color: rgba(46, 106, 78, 0.22); color: #24543e; }
+  .banner.warn { background: var(--warn-soft); border-color: rgba(141, 92, 21, 0.24); color: #744a10; }
+  .banner.err { background: var(--danger-soft); border-color: rgba(160, 44, 38, 0.24); color: #7c231f; }
+
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+  .chip:hover { background: var(--paper-2); border-color: var(--line-strong); color: var(--ink); }
+  .chip.active { background: var(--accent-soft); border-color: rgba(184, 67, 42, 0.34); color: var(--accent-deep); }
+  .chip-remove { border: 0; background: transparent; padding: 0 2px; min-height: 0; color: var(--muted); font-size: 14px; line-height: 1; cursor: pointer; }
+  .chip-remove:hover { background: transparent; color: var(--danger); }
+
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .field label { display: block; margin-bottom: 6px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+  .field input, .field select, .field textarea { width: 100%; }
+  .input-row { display: flex; gap: 8px; }
+  .input-row input { flex: 1; min-width: 0; }
+  .input-row button { flex-shrink: 0; }
+  .path-hint { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .path-hint:empty { display: none; }
+  .path-hint.good { color: var(--ok); }
+  .path-hint.bad { color: var(--danger); }
+
+  details summary {
+    padding: 6px 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  details summary:hover { color: var(--ink); }
+  details summary::marker { color: var(--muted); }
+  details[open] > summary { color: var(--ink); }
+  details details { margin-top: 10px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 10px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+  tbody tr:last-child td, table tr:last-child td { border-bottom: none; }
+  td input[type="text"], td input:not([type]), td select { width: 100%; }
+  .table-input { width: 100%; }
+  .table-scroll { overflow-x: auto; }
+  .cell-strong { font-weight: 500; }
+  .cell-mono { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .cell-actions { width: 1%; white-space: nowrap; text-align: right; }
+
+  /* --- inbox --- */
+  .inbox-head {
+    align-items: flex-end;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .date-human {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .class-strip { margin-top: 12px; }
+  .class-strip .chip {
+    cursor: default;
+    border-color: var(--line);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .class-strip .chip:hover { background: transparent; border-color: var(--line); color: var(--muted); }
+  .class-strip .chip strong { color: var(--ink); font-weight: 500; }
+  .date-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .date-nav input[type="date"] { min-width: 152px; }
+
+  .callout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+    background: rgba(251, 248, 241, 0.5);
+  }
+  .callout-label { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); }
+  .review-toolbar { margin-bottom: 16px; }
+  .summary-line { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .bulk-bar {
+    gap: 6px;
+    padding: 4px 6px 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--sheet);
+  }
+  .bulk-bar select { min-height: 34px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  .photo-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+  }
+  .photo-card:hover { border-color: rgba(28, 25, 21, 0.2); box-shadow: 0 8px 24px rgba(28, 25, 21, 0.07); }
+  .photo-card.skipped { opacity: 0.55; border-style: dashed; }
+  .photo-card.needs-pick {
+    border-color: rgba(184, 67, 42, 0.45);
+    box-shadow: inset 3px 0 0 var(--accent), var(--shadow-sm);
+  }
+  .thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #1b1815;
+    cursor: zoom-in;
+  }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .thumb input[type="checkbox"] {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 253, 249, 0.85);
+  }
+  .photo-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 14px 14px 16px; }
+  .photo-body > .between { gap: 8px; }
+  .photo-body strong {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .photo-body select { flex: 1; min-width: 0; }
+  .photo-body .row { gap: 8px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--paper-2);
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.fail { background: var(--danger-soft); color: var(--danger); }
+  .file-name { font-family: var(--font-mono); font-size: 11px; color: var(--muted); word-break: break-all; }
+  .file-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 180px;
+    padding: 24px 20px;
+    background: var(--paper);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    text-align: center;
+    word-break: break-all;
+  }
+  .file-tile svg { width: 26px; height: 26px; flex-shrink: 0; }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    padding: 56px 24px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 14px;
+    background: rgba(251, 248, 241, 0.5);
+    text-align: center;
+  }
+  .empty-state svg { width: 28px; height: 28px; margin-bottom: 12px; color: var(--muted); }
+  .empty-state h3 { margin-bottom: 6px; font-size: 22px; }
+  .empty-state p { max-width: 46ch; margin: 0 auto; color: var(--muted); font-size: 13.5px; }
+  .empty-inline {
+    grid-column: 1 / -1;
+    padding: 28px 16px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* --- my notes --- */
+  .tree-layout { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .tree-panel { position: sticky; top: 24px; margin-bottom: 0; padding: 16px 12px; }
+  .panel-label {
+    margin-bottom: 10px;
+    padding: 0 10px 10px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tree-nav { display: grid; gap: 2px; }
+  .tree-node {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 34px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+  .tree-node:hover { background: var(--paper-2); color: var(--ink); }
+  .tree-node.active { background: var(--accent-soft); color: var(--accent-deep); box-shadow: inset 2px 0 0 var(--accent); }
+  .tree-node .muted { flex-shrink: 0; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+  .tree-node.active .muted { color: var(--accent-deep); opacity: 0.8; }
+  .tree-sub { display: grid; gap: 2px; margin: 2px 0 4px 10px; padding-left: 10px; border-left: 1px solid var(--line); }
+  .tree-sub .tree-node { min-height: 30px; font-size: 13px; font-weight: 400; }
+  .tree-sub .tree-node.active { font-weight: 500; }
+  .tree-header { padding: 20px 22px; }
+  .crumbs { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.01em; color: var(--muted); }
+  .tree-title { margin-top: 4px; font-family: var(--font-display); font-size: 22px; font-weight: 500; line-height: 1.2; }
+  .tree-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pdf-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+  }
+  .pdf-link:hover { background: var(--paper-2); border-color: var(--line-strong); }
+  .pdf-link.primary { border-color: var(--accent); }
+  .pdf-tag {
+    display: inline-block;
+    padding: 1px 4px;
+    border: 1px solid rgba(184, 67, 42, 0.25);
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+
+  /* --- pdf studio --- */
+  .studio-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .check-line { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; font-weight: 500; cursor: pointer; }
+  .studio-preview-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 16px; }
+  .studio-preview-head h3 { margin: 0; font-size: 20px; }
+  .count-note { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .count-note span { color: var(--ink); }
+  #exp-history { gap: 8px; }
+
+  /* --- add files --- */
+  .dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 184px;
+    margin-bottom: 14px;
+    padding: 36px 24px;
+    border: 1.5px dashed rgba(28, 25, 21, 0.26);
+    border-radius: 14px;
+    background: var(--paper);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+  }
+  .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); }
+  .dropzone svg { width: 28px; height: 28px; margin-bottom: 4px; color: var(--muted); }
+  .dropzone-title { font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--ink); }
+  .dropzone .muted { font-size: 13px; }
+  .upload-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  #upload-queue-table { overflow-x: auto; }
+
+  /* --- settings & wizard --- */
+  .wizard-wrap { max-width: 880px; }
+  .wizard-steps { margin-bottom: 20px; }
+  .wizard-steps .chip { cursor: default; padding: 6px 10px; font-family: var(--font-mono); font-size: 11.5px; }
+  .wizard-steps .chip:hover { background: transparent; border-color: var(--line); color: var(--ink-2); }
+  .wizard-steps .chip.active:hover { background: var(--accent-soft); border-color: rgba(184, 67, 42, 0.34); color: var(--accent-deep); }
+  .wizard-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+  .wizard-nav.end { justify-content: flex-end; }
+  .wizard-card h3 { margin-bottom: 16px; }
+
+  .settings-tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    min-height: 40px;
+    margin-bottom: -1px;
+    padding: 0 16px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .tab-btn:hover { background: transparent; border-color: transparent; color: var(--ink); }
+  .tab-btn.active { color: var(--ink); border-bottom-color: var(--accent); }
+  .settings-card { padding: 24px 24px 28px; }
+  .settings-section-head { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .settings-section-head h3 { margin: 0; }
+  .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .mini-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .input-code { width: 120px; text-transform: uppercase; }
+  .input-grow { flex: 1; min-width: 180px; }
+  .input-room { width: 110px; }
+  .doctor-checks { border-top: 1px solid var(--line); }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .check-row:last-child { border-bottom: 0; }
+  .check-row .badge { flex-shrink: 0; min-width: 54px; justify-content: center; }
+  #status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+  .stat-label { margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- sticky action bar --- */
+  .sticky-bar {
+    position: fixed;
+    left: 256px;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    padding: 13px 36px;
+    background: rgba(251, 248, 241, 0.97);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -10px 30px rgba(28, 25, 21, 0.06);
+  }
+  .sticky-inner { max-width: 1248px; margin: 0 auto; }
+  .footer-counts { font-size: 13px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  #commit-btn { min-height: 42px; padding: 0 18px; }
+
+  /* --- folder browser modal & lightbox --- */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(18, 16, 13, 0.58);
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 660px;
+    max-height: 86vh;
+    overflow: hidden;
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+  }
+  .modal-head { padding: 20px 22px 14px; border-bottom: 1px solid var(--line); }
+  .modal-head .eyebrow { margin-bottom: 6px; }
+  #dir-modal-title { display: block; font-family: var(--font-display); font-size: 21px; font-weight: 500; line-height: 1.2; }
+  .modal-path { margin-top: 4px; font-family: var(--font-mono); font-size: 11.5px; word-break: break-all; }
+  .modal-head .path-hint { margin-top: 4px; }
+  .mkdir-row { margin-top: 12px; }
+  .mkdir-row input { flex: 1; min-width: 0; min-height: 34px; }
+  .mkdir-row button { min-height: 34px; }
+  .dir-list { overflow-y: auto; max-height: 48vh; padding: 8px 10px; }
+  .dir-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: background-color 0.14s var(--ease);
+  }
+  .dir-item:hover { background: var(--paper-2); }
+  .dir-item.picked { background: var(--ok-soft); }
+  .dir-item > span:first-child { display: flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+  .dir-item svg { width: 17px; height: 17px; flex-shrink: 0; color: var(--muted); }
+  .dir-item .muted { flex-shrink: 0; font-family: var(--font-mono); font-size: 11.5px; white-space: nowrap; }
+  .dir-empty { padding: 16px 12px; color: var(--muted); font-size: 13px; text-align: center; }
+  .modal-foot { padding: 14px 22px; background: var(--paper); border-top: 1px solid var(--line); }
+  .lightbox { gap: 16px; }
+  .lightbox img { max-width: 82vw; max-height: 84vh; border-radius: 8px; box-shadow: var(--shadow-md); }
+  .nav-arrow {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(251, 248, 241, 0.22);
+    background: rgba(251, 248, 241, 0.12);
+    color: #fffaf0;
+    font-size: 20px;
+  }
+  .nav-arrow:hover { background: rgba(251, 248, 241, 0.22); border-color: rgba(251, 248, 241, 0.32); }
+
+  .shutdown-screen { padding: 56px 32px; font-family: var(--font-ui); color: var(--ink); text-align: center; }
+  .shutdown-screen h2 { font-family: var(--font-display); font-size: 28px; font-weight: 500; }
+  .shutdown-screen p { color: var(--muted); }
+
+  /* --- responsive --- */
+  @media (max-width: 900px) {
+    .app-shell { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 10px 12px 8px;
+      border-right: 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+    }
+    .brand { align-items: center; gap: 10px; margin: 0; padding: 0 4px; border-bottom: 0; }
+    .brand-mark { width: 2px; height: 24px; margin-top: 0; }
+    .brand-title { font-size: 21px; }
+    .brand-sub { display: none; }
+    .nav-links {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      padding-top: 2px;
+      scrollbar-width: none;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-item { width: auto; min-height: 34px; padding: 0 10px; gap: 7px; font-size: 12.5px; white-space: nowrap; }
+    .nav-item svg { width: 16px; height: 16px; }
+    .nav-item.active::before { display: none; }
+    .nav-item.active { background: rgba(247, 241, 229, 0.11); }
+    .sidebar-footer { margin: 0; padding: 0; border-top: 0; display: flex; gap: 4px; }
+    .sidebar-footer button.soft { width: auto; min-height: 32px; padding: 0 8px; gap: 6px; font-size: 12px; }
+    .sidebar-footer button svg { width: 15px; height: 15px; }
+
+    .content { padding: 20px 16px 108px; }
+    main > section:not(.hidden) { animation: none; }
+    .sticky-bar { left: 0; padding: 11px 16px; }
+    .tree-layout { grid-template-columns: 1fr; }
+    .tree-panel { position: static; }
+    h1 { font-size: 28px; }
+    .date-human { font-size: 28px; }
+    .page-head { margin-bottom: 20px; gap: 16px; }
+    .card { padding: 18px; border-radius: 14px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  }
+
+  @media (max-width: 560px) {
+    .content { padding: 16px 12px 104px; }
+    .date-nav { width: 100%; }
+    .date-nav input[type="date"] { flex: 1; min-width: 0; }
+    .date-nav button { padding: 0 10px; }
+    .field-grid { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+    .modal-bg { padding: 12px; }
+    .modal-foot { flex-direction: column-reverse; align-items: stretch; }
+    .modal-foot button { width: 100%; }
+    .lightbox { gap: 6px; }
+    .nav-arrow { width: 36px; height: 36px; min-height: 36px; }
+    .tab-btn { padding: 0 12px; font-size: 13px; }
+    .wizard-nav { flex-wrap: wrap; }
+    .wizard-nav button { flex: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <div class="brand-title">notes</div>
+        <div id="term-sub" class="brand-sub">Setting up...</div>
+      </div>
+    </div>
+
+    <nav id="nav-links" class="nav-links hidden" aria-label="Main navigation">
+      <button id="tbtn-inbox" class="nav-item active" onclick="switchTab('inbox')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+        <span>Inbox</span>
+      </button>
+      <button id="tbtn-library" class="nav-item" onclick="switchTab('library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+        <span>My notes</span>
+      </button>
+      <button id="tbtn-studio" class="nav-item" onclick="switchTab('studio')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        <span>PDF Studio</span>
+      </button>
+      <button id="tbtn-add" class="nav-item" onclick="switchTab('add')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg>
+        <span>Add files</span>
+      </button>
+      <button id="tbtn-settings" class="nav-item" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="hdr-backup-btn" class="soft hidden" onclick="runBackupNow()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>
+        <span>Back up now</span>
+      </button>
+      <button class="soft" onclick="shutdownServer()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+        <span>Quit app</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div id="dry-banner" class="banner warn hidden">Preview mode (dry-run) is active — changes will not be saved to disk. Turn it off under Settings → Folders &amp; preferences.</div>
+    <div id="msg-box" class="banner hidden"></div>
+
+    <!-- FIRST-RUN WIZARD -->
+    <section id="view-wizard" class="hidden">
+      <div class="wizard-wrap">
+        <header class="page-head">
+          <div>
+            <div class="eyebrow"><span class="rule"></span>First-time setup</div>
+            <h1>Set up your notes</h1>
+            <p class="lead">Three short steps. Choose folders with Browse so you never have to type a path.</p>
+          </div>
+        </header>
+
+        <div class="chips wizard-steps" aria-label="Setup progress">
+          <span id="wprog-1" class="chip active">1 · Folders</span>
+          <span id="wprog-2" class="chip">2 · Subjects &amp; classes</span>
+          <span id="wprog-3" class="chip">3 · System check</span>
+        </div>
+
+        <div class="card wizard-card">
+          <div id="wiz-1">
+            <div class="field-grid">
+              <div class="field"><label for="w-sem-name">Semester name</label><input id="w-sem-name" placeholder="Spring-2027"></div>
+              <div class="field"><label for="w-term">Schedule mode</label>
+                <select id="w-term"><option value="semester">Regular semester</option><option value="summer">Summer</option></select>
+              </div>
+              <div class="field">
+                <label for="w-dcim">Camera photos folder (read-only)</label>
+                <div class="input-row">
+                  <input id="w-dcim" oninput="checkPathLive('w-dcim','dir','w-dcim-hint')">
+                  <button type="button" class="soft" onclick="openDirBrowser('w-dcim', false)">Browse...</button>
+                </div>
+                <div id="w-dcim-hint" class="path-hint"></div>
+              </div>
+              <div class="field">
+                <label for="w-uni">Notes &amp; PDFs output folder</label>
+                <div class="input-row">
+                  <input id="w-uni" oninput="checkPathLive('w-uni','dir','w-uni-hint')">
+                  <button type="button" class="soft" onclick="openDirBrowser('w-uni', false)">Browse...</button>
+                </div>
+                <div id="w-uni-hint" class="path-hint"></div>
+              </div>
+            </div>
+
+            <details style="margin-top:16px">
+              <summary>Advanced options (Google Drive backup &amp; internal files)</summary>
+              <div class="field-grid" style="margin-top:12px">
+                <div class="field"><label for="w-remote">rclone remote name</label><input id="w-remote"></div>
+                <div class="field"><label for="w-rfolder">Google Drive folder</label><input id="w-rfolder"></div>
+              </div>
+              <details style="margin-top:12px">
+                <summary>Internal file paths (auto-managed — change only if you know why)</summary>
+                <div class="field-grid" style="margin-top:12px">
+                  <div class="field"><label for="w-data">App data folder</label><input id="w-data"></div>
+                  <div class="field"><label for="w-tt">Timetable file</label><input id="w-tt"></div>
+                </div>
+              </details>
+            </details>
+
+            <div class="wizard-nav end">
+              <button class="primary" onclick="wizardSaveStep1()">Next: Subjects &amp; classes →</button>
+            </div>
+          </div>
+
+          <div id="wiz-2" class="hidden">
+            <div class="subcard">
+              <h4>Add your subjects</h4>
+              <div class="row">
+                <input id="w-subj-code" class="input-code" placeholder="Short code (CAL)">
+                <input id="w-subj-name" class="input-grow" placeholder="Full name (Calculus II)">
+                <button type="button" class="primary" onclick="wizAddSubject()">Add</button>
+              </div>
+              <div id="w-subj-list" class="chips" style="margin-top:12px"></div>
+            </div>
+
+            <div class="subcard">
+              <h4>Weekly class times <span class="muted">(optional, for auto-matching)</span></h4>
+              <div class="field-grid">
+                <div class="field"><label for="w-slot-subj">Subject</label><select id="w-slot-subj"></select></div>
+                <div class="field"><label for="w-slot-day">Day</label>
+                  <select id="w-slot-day">
+                    <option value="mon">Monday</option><option value="tue">Tuesday</option>
+                    <option value="wed">Wednesday</option><option value="thu">Thursday</option>
+                    <option value="fri">Friday</option><option value="sat">Saturday</option>
+                    <option value="sun">Sunday</option>
+                  </select>
+                </div>
+                <div class="field"><label for="w-slot-start">Start</label><input type="time" id="w-slot-start" value="09:00"></div>
+                <div class="field"><label for="w-slot-end">End</label><input type="time" id="w-slot-end" value="10:30"></div>
+              </div>
+              <div style="margin-top:12px"><button type="button" class="soft" onclick="wizAddSlot()">+ Add class time</button></div>
+              <div id="w-slots-list" style="margin-top:12px"></div>
+            </div>
+
+            <div class="wizard-nav">
+              <button class="soft" onclick="showWizardStep(1)">← Back</button>
+              <button class="primary" onclick="wizardSaveStep2()">Next: System check →</button>
+            </div>
+          </div>
+
+          <div id="wiz-3" class="hidden">
+            <h3>System check</h3>
+            <div id="w-doctor-list" class="doctor-checks"></div>
+            <div class="wizard-nav">
+              <button class="soft" onclick="showWizardStep(2)">← Back</button>
+              <button class="primary" onclick="finishWizard()">Start using notes →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. INBOX -->
+    <section id="view-inbox" class="hidden">
+      <header class="page-head inbox-head">
+        <div>
+          <div class="eyebrow"><span class="rule"></span>Inbox</div>
+          <h1 id="inbox-human-date" class="date-human"></h1>
+          <div id="day-classes-chips" class="chips class-strip"></div>
+        </div>
+        <div class="date-nav" role="group" aria-label="Choose date">
+          <button class="soft" onclick="shiftDate(-1)" aria-label="Previous day">← Prev</button>
+          <input type="date" id="date-input" onchange="loadInbox()" aria-label="Date">
+          <button class="soft" onclick="shiftDate(1)" aria-label="Next day">Next →</button>
+          <button class="soft" onclick="jumpToDate(todayIso())">Today</button>
+        </div>
+      </header>
+
+      <div id="unsorted-strip" class="callout hidden">
+        <span class="callout-label">Other days waiting</span>
+        <div id="unsorted-chips" class="chips"></div>
+      </div>
+
+      <div class="between review-toolbar">
+        <div id="queue-summary" class="summary-line"></div>
+        <div class="row">
+          <button id="multi-toggle-btn" class="soft" onclick="toggleMultiBar()">Select multiple</button>
+          <div id="bulk-bar" class="row bulk-bar hidden">
+            <button class="soft" onclick="toggleSelectAll()">All</button>
+            <select id="bulk-subject"></select>
+            <button class="soft" onclick="applyBulkSubject()">Assign</button>
+            <button class="danger" onclick="dropSelected()">Skip</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="review-grid" class="grid"></div>
+
+      <details id="dropped-panel" class="card hidden" style="margin-top:20px;padding:16px 20px">
+        <summary id="dropped-summary" style="padding:0">Skipped photos on this day</summary>
+        <div id="dropped-list" class="chips" style="margin-top:12px"></div>
+      </details>
+    </section>
+
+    <!-- 2. MY NOTES (HIERARCHICAL BROWSER) -->
+    <section id="view-library" class="hidden">
+      <header class="page-head compact">
+        <div>
+          <div class="eyebrow"><span class="rule"></span>Library</div>
+          <h1>My notes</h1>
+        </div>
+        <div class="row">
+          <button id="save-fixes-btn" class="primary hidden" onclick="saveFixes()">Save subject moves</button>
+          <button class="danger" onclick="undoLastBatch()">Undo last filing</button>
+        </div>
+      </header>
+
+      <div class="tree-layout">
+        <aside class="card tree-panel">
+          <div class="panel-label">Subjects &amp; folders</div>
+          <div id="tree-sidebar" class="tree-nav"></div>
+        </aside>
+
+        <div class="tree-main">
+          <div id="tree-header" class="card tree-header hidden"></div>
+          <div id="tree-grid" class="grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PDF STUDIO -->
+    <section id="view-studio" class="hidden">
+      <header class="page-head compact">
+        <div>
+          <div class="eyebrow"><span class="rule"></span>Print room</div>
+          <h1>PDF Studio</h1>
+          <p class="lead">Combine subjects, a date range, or specific photos into one clean study PDF.</p>
+        </div>
+      </header>
+
+      <div class="card">
+        <div class="field-grid" style="margin-bottom:16px">
+          <div class="field">
+            <label for="exp-title">PDF title <span class="muted">(optional cover page)</span></label>
+            <input id="exp-title" placeholder="e.g. Calculus II midterm revision">
+          </div>
+          <div class="field">
+            <label for="exp-filename">File name</label>
+            <input id="exp-filename" placeholder="e.g. calculus_revision.pdf">
+          </div>
+          <div class="field">
+            <label for="exp-from">From date</label>
+            <input type="date" id="exp-from" onchange="refreshStudioList()">
+            <div id="exp-from-human" class="muted" style="margin-top:4px"></div>
+          </div>
+          <div class="field">
+            <label for="exp-to">To date</label>
+            <input type="date" id="exp-to" onchange="refreshStudioList()">
+            <div id="exp-to-human" class="muted" style="margin-top:4px"></div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:16px">
+          <label>Include subjects</label>
+          <div id="exp-subjects" class="chips"></div>
+        </div>
+
+        <div class="field">
+          <label for="exp-note">Optional typed note on cover page</label>
+          <textarea id="exp-note" rows="3" style="width:100%" placeholder="Write formulas, syllabus topics, or reminders to put on page 1..."></textarea>
+        </div>
+
+        <div class="studio-actions">
+          <label class="check-line">
+            <input type="checkbox" id="exp-dividers" checked>
+            <span>Add full date divider headings (e.g. Thursday, 24 December 2026)</span>
+          </label>
+          <button class="primary" onclick="generateCustomPdf()">Build &amp; open PDF</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="studio-preview-head">
+          <div>
+            <h3>Matching photos</h3>
+            <div class="count-note"><span id="exp-count">0</span> selected</div>
+          </div>
+          <div class="row">
+            <button class="soft" onclick="studioSelectAll(true)">Select all</button>
+            <button class="soft" onclick="studioSelectAll(false)">Clear selection</button>
+          </div>
+        </div>
+        <div id="exp-preview-grid" class="grid"></div>
+      </div>
+
+      <div id="exp-history-card" class="card hidden">
+        <h3 style="margin-bottom:12px">Exported PDFs</h3>
+        <div id="exp-history" class="chips"></div>
+      </div>
+    </section>
+
+    <!-- 4. ADD FILES -->
+    <section id="view-add" class="hidden">
+      <header class="page-head compact">
+        <div>
+          <div class="eyebrow"><span class="rule"></span>Add files</div>
+          <h1>Add files from teachers or friends</h1>
+          <p class="lead">Pick several PDFs or photos at once, or browse folders already on this device.</p>
+        </div>
+      </header>
+
+      <div class="card">
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('add-files-input').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <div class="dropzone-title">Drop files here</div>
+          <div class="muted">or click to choose multiple PDFs and images</div>
+          <input type="file" id="add-files-input" multiple class="hidden" onchange="queueUploadFiles(this.files)">
+        </div>
+
+        <div class="row" style="margin-bottom:14px">
+          <button class="soft" onclick="openDirBrowser(null, true)">Browse device folders</button>
+        </div>
+
+        <div id="upload-controls" class="upload-controls hidden">
+          <div class="row">
+            <select id="add-def-subj" onchange="applyDefaultsToUploadRows()" aria-label="Default subject"></select>
+            <input type="date" id="add-def-date" onchange="applyDefaultsToUploadRows()" aria-label="Default date">
+            <span id="add-def-human" class="muted"></span>
+            <select id="add-def-type" onchange="applyDefaultsToUploadRows()" aria-label="Default folder">
+              <option value="other">Other</option>
+              <option value="drive">Drive material</option>
+              <option value="assignment">Assignment</option>
+              <option value="class">Class board (adds to PDF)</option>
+            </select>
+          </div>
+          <div class="row">
+            <button class="soft" onclick="clearUploadQueue()">Clear</button>
+            <button id="upload-all-btn" class="primary" onclick="uploadAllFiles()">File all</button>
+          </div>
+        </div>
+
+        <div id="upload-queue-table"></div>
+      </div>
+    </section>
+
+    <!-- 5. SETTINGS -->
+    <section id="view-settings" class="hidden">
+      <header class="page-head compact">
+        <div>
+          <div class="eyebrow"><span class="rule"></span>Preferences</div>
+          <h1>Settings</h1>
+        </div>
+      </header>
+
+      <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+        <button id="sbtn-tt" class="tab-btn active" onclick="switchSettingsSub('tt')">Timetable &amp; subjects</button>
+        <button id="sbtn-prefs" class="tab-btn" onclick="switchSettingsSub('prefs')">Folders &amp; preferences</button>
+        <button id="sbtn-health" class="tab-btn" onclick="switchSettingsSub('health')">Backup &amp; system health</button>
+      </div>
+
+      <div class="card settings-card">
+        <div id="sub-tt">
+          <h3>Subjects</h3>
+          <div class="mini-form">
+            <input id="new-subj-code" class="input-code" placeholder="Code (CAL)">
+            <input id="new-subj-name" class="input-grow" placeholder="Full name (Calculus II)">
+            <button class="primary" onclick="addSubject()">Add subject</button>
+          </div>
+          <div id="subjects-table" class="table-scroll" style="margin-bottom:12px"></div>
+
+          <div class="between settings-section-head" style="margin-bottom:12px">
+            <h3>Weekly classes</h3>
+            <select id="view-term-slots" onchange="renderTimetableEditor()" aria-label="Timetable term">
+              <option value="semester">Regular semester</option>
+              <option value="summer">Summer</option>
+            </select>
+          </div>
+          <div class="mini-form">
+            <select id="slot-subj" aria-label="Subject"></select>
+            <select id="slot-day" aria-label="Day">
+              <option value="mon">Monday</option><option value="tue">Tuesday</option><option value="wed">Wednesday</option>
+              <option value="thu">Thursday</option><option value="fri">Friday</option><option value="sat">Saturday</option><option value="sun">Sunday</option>
+            </select>
+            <input type="time" id="slot-start" value="09:00" aria-label="Start time">
+            <input type="time" id="slot-end" value="10:30" aria-label="End time">
+            <input id="slot-room" class="input-room" placeholder="Room">
+            <button class="soft" onclick="addSlot()">+ Add slot</button>
+          </div>
+          <div id="slots-table" class="table-scroll" style="margin-bottom:16px"></div>
+
+          <details>
+            <summary>Special date overrides (cancelled, moved, or makeup classes)</summary>
+            <div class="mini-form" style="margin:12px 0">
+              <input type="date" id="ov-date" aria-label="Override date">
+              <select id="ov-action" onchange="toggleOverrideFields()" aria-label="Override action">
+                <option value="cancel">Cancel</option><option value="move">Move</option><option value="makeup">Makeup</option>
+              </select>
+              <select id="ov-subj" aria-label="Override subject"></select>
+              <input type="time" id="ov-from" title="Original start" aria-label="Original start time">
+              <input type="time" id="ov-start" title="New start" aria-label="New start time">
+              <input type="time" id="ov-end" title="New end" aria-label="New end time">
+              <input id="ov-room" class="input-room" placeholder="Room">
+              <button class="soft" onclick="addOverride()">+ Add override</button>
+            </div>
+            <div id="overrides-table" class="table-scroll"></div>
+          </details>
+
+          <div class="form-actions">
+            <button class="primary" onclick="saveTimetable()">Save timetable</button>
+          </div>
+        </div>
+
+        <div id="sub-prefs" class="hidden">
+          <div class="field-grid">
+            <div class="field"><label for="cfg-active-term">Active schedule</label>
+              <select id="cfg-active-term"><option value="semester">Regular semester</option><option value="summer">Summer</option></select>
+            </div>
+            <div class="field"><label for="cfg-semester-name">Semester folder name</label><input id="cfg-semester-name"></div>
+            <div class="field">
+              <label for="cfg-dcim">Camera photos folder</label>
+              <div class="input-row">
+                <input id="cfg-dcim" oninput="checkPathLive('cfg-dcim','dir','cfg-dcim-hint')">
+                <button type="button" class="soft" onclick="openDirBrowser('cfg-dcim', false)">Browse...</button>
+              </div>
+              <div id="cfg-dcim-hint" class="path-hint"></div>
+            </div>
+            <div class="field">
+              <label for="cfg-uni">Uni output folder</label>
+              <div class="input-row">
+                <input id="cfg-uni" oninput="checkPathLive('cfg-uni','dir','cfg-uni-hint')">
+                <button type="button" class="soft" onclick="openDirBrowser('cfg-uni', false)">Browse...</button>
+              </div>
+              <div id="cfg-uni-hint" class="path-hint"></div>
+            </div>
+            <div class="field"><label for="cfg-remote">rclone remote name</label><input id="cfg-remote"></div>
+            <div class="field"><label for="cfg-rfolder">Google Drive backup folder</label><input id="cfg-rfolder"></div>
+          </div>
+
+          <details style="margin-top:18px">
+            <summary>Advanced options (grace minutes, PDF resolution, preview mode)</summary>
+            <div class="field-grid" style="margin-top:12px">
+              <div class="field"><label for="cfg-grace-before">Before class grace (min)</label><input type="number" id="cfg-grace-before"></div>
+              <div class="field"><label for="cfg-grace-after">After class grace (min)</label><input type="number" id="cfg-grace-after"></div>
+              <div class="field"><label for="cfg-pdf-edge">PDF max long edge (px)</label><input type="number" id="cfg-pdf-edge"></div>
+              <div class="field"><label for="cfg-pdf-qual">PDF JPEG quality (20-100)</label><input type="number" id="cfg-pdf-qual"></div>
+            </div>
+            <details style="margin-top:12px">
+              <summary>Internal file paths (auto-managed — change only if you know why)</summary>
+              <div class="field-grid" style="margin-top:12px">
+                <div class="field"><label for="cfg-data">App data folder</label><input id="cfg-data"></div>
+                <div class="field"><label for="cfg-tt">Timetable file</label><input id="cfg-tt"></div>
+                <div class="field"><label for="cfg-ledger">Ledger DB file</label><input id="cfg-ledger"></div>
+                <div class="field"><label for="cfg-queue">Queue JSON file</label><input id="cfg-queue"></div>
+              </div>
+            </details>
+            <label class="check-line" style="margin-top:14px">
+              <input type="checkbox" id="dry-toggle" onchange="toggleDryRun(this.checked)">
+              <span>Preview mode (dry-run) — test without writing files</span>
+            </label>
+          </details>
+
+          <div class="form-actions">
+            <button class="primary" onclick="saveSettings()">Save settings</button>
+          </div>
+        </div>
+
+        <div id="sub-health" class="hidden">
+          <div class="row" style="margin-bottom:18px">
+            <button class="primary" onclick="runBackupNow()">Back up to Google Drive now</button>
+            <button class="soft" onclick="loadDoctor()">Re-run health check</button>
+          </div>
+          <div id="status-grid"></div>
+          <div id="doctor-list" class="doctor-checks"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="sticky-bar" class="sticky-bar hidden">
+  <div class="between sticky-inner">
+    <div id="footer-counts" class="footer-counts">0 ready</div>
+    <button id="commit-btn" class="primary" onclick="commitQueue()">File photos &amp; save PDF</button>
+  </div>
+</div>
+
+<!-- FOLDER & FILE BROWSER MODAL -->
+<div id="dir-modal" class="modal-bg" onclick="closeDirBrowser()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="eyebrow"><span class="rule"></span>Device browser</div>
+      <strong id="dir-modal-title">Choose folder</strong>
+      <div id="dir-current" class="muted modal-path"></div>
+      <div id="dir-info" class="path-hint good"></div>
+      <div id="mkdir-row" class="row mkdir-row">
+        <input id="new-folder-name" placeholder="New folder name" style="flex:1;padding:6px 10px">
+        <button class="soft" onclick="createFolderHere()">+ Create folder</button>
+      </div>
+    </div>
+    <div id="dir-list" class="dir-list"></div>
+    <div class="between modal-foot">
+      <button class="soft" onclick="closeDirBrowser()">Cancel</button>
+      <button id="dir-pick-btn" class="primary" onclick="pickCurrentDir()">Use this folder</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" class="modal-bg lightbox" onclick="closeLightbox()">
+  <button class="nav-arrow" onclick="event.stopPropagation(); stepLightbox(-1)" aria-label="Previous photo">←</button>
+  <img id="lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()">
+  <button class="nav-arrow" onclick="event.stopPropagation(); stepLightbox(1)" aria-label="Next photo">→</button>
+</div>
+
+<script>
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const WEEKDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+function fmtDate(iso, withDay = true) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "";
+  const d = new Date(iso + "T12:00:00");
+  const base = `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return withDay ? `${WEEKDAYS[d.getDay()]}, ${base}` : base;
+}
+
+const app = {
+  configured: false,
+  date: "",
+  config: {},
+  timetable: { subjects: {}, semester: [], summer: [], overrides: [] },
+  unsortedDates: [],
+  items: [],
+  slots: [],
+  dropped: [],
+  selected: new Set(),
+  showBulk: false,
+  treeData: null,
+  activeSubject: null,
+  activeCat: "class",
+  activeDate: null,
+  fixMoves: {},
+  studioItems: [],
+  studioSelectedIds: new Set(),
+  studioSubjects: new Set(),
+  uploadQueue: [],
+  lightboxList: [],
+  lightboxIdx: 0,
+  dirTargetInput: null,
+  dirFileMode: false,
+  dirCurrentPath: "",
+  dryRun: false,
+  tab: "inbox",
+};
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function showMsg(text, kind = "ok") {
+  const b = document.getElementById("msg-box");
+  b.textContent = text;
+  b.className = "banner " + kind;
+}
+function clearMsg() { document.getElementById("msg-box").className = "banner hidden"; }
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Something went wrong");
+  return data;
+}
+
+function todayIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function fillSubjectSelect(el, currentVal, placeholder) {
+  const codes = Object.keys(app.timetable.subjects || {}).sort();
+  if (!codes.length && placeholder === null) placeholder = "Add a subject first";
+  let html = placeholder !== null ? `<option value="">${esc(placeholder)}</option>` : "";
+  for (const c of codes) {
+    html += `<option value="${esc(c)}" ${c === currentVal ? "selected" : ""}>${esc(c)} — ${esc(app.timetable.subjects[c])}</option>`;
+  }
+  el.innerHTML = html;
+}
+
+async function bootstrap(initialDate) {
+  try {
+    const data = await api("/api/bootstrap");
+    app.configured = data.configured;
+    app.config = data.config;
+    app.timetable = data.timetable;
+    app.unsortedDates = data.unsorted_dates || [];
+    app.dryRun = data.dry_run;
+    document.getElementById("dry-toggle").checked = app.dryRun;
+    document.getElementById("dry-banner").classList.toggle("hidden", !app.dryRun);
+
+    populateSettingsForm();
+    populateWizardForms();
+
+    if (!app.configured) {
+      document.getElementById("nav-links").classList.add("hidden");
+      document.getElementById("hdr-backup-btn").classList.add("hidden");
+      document.getElementById("sticky-bar").classList.add("hidden");
+      ["inbox","library","studio","add","settings"].forEach(t => document.getElementById("view-" + t).classList.add("hidden"));
+
+      if (data.needs_repair) {
+        // Broken paths were auto-repaired in memory: open Settings so one click saves the repair.
+        document.getElementById("term-sub").textContent = "Repair settings";
+        document.getElementById("view-wizard").classList.add("hidden");
+        document.getElementById("view-settings").classList.remove("hidden");
+        switchSettingsSub("prefs");
+        showMsg("Some older folder/file paths were invalid and have been repaired automatically. Review the folders below and click Save Settings.", "warn");
+        return;
+      }
+
+      document.getElementById("term-sub").textContent = "One-time setup";
+      document.getElementById("view-wizard").classList.remove("hidden");
+      showWizardStep(data.config_exists && !data.has_subjects ? 2 : 1);
+      return;
+    }
+
+    clearMsg();
+    document.getElementById("view-wizard").classList.add("hidden");
+    document.getElementById("nav-links").classList.remove("hidden");
+    document.getElementById("hdr-backup-btn").classList.remove("hidden");
+    document.getElementById("term-sub").textContent = `${app.config.semester_name} · ${app.config.active_term}`;
+
+    const targetDate = initialDate || (app.unsortedDates[0] ? app.unsortedDates[0].date : todayIso());
+    document.getElementById("date-input").value = targetDate;
+    document.getElementById("add-def-date").value = targetDate;
+    document.getElementById("ov-date").value = targetDate;
+    document.getElementById("add-def-human").textContent = fmtDate(targetDate, false);
+
+    refreshSubjectDropdowns();
+    switchTab(app.tab || "inbox");
+    await loadInbox();
+  } catch (err) {
+    showMsg(err.message, "err");
+  }
+}
+
+/* --- WIZARD --- */
+function populateWizardForms() {
+  const c = app.config;
+  document.getElementById("w-sem-name").value = c.semester_name || "Fall-2026";
+  document.getElementById("w-term").value = c.active_term || "semester";
+  document.getElementById("w-dcim").value = c.dcim_dir || "";
+  document.getElementById("w-uni").value = c.uni_dir || "";
+  document.getElementById("w-remote").value = c.rclone_remote || "gdrive";
+  document.getElementById("w-rfolder").value = c.rclone_folder || "UniBackup";
+  document.getElementById("w-data").value = c.data_dir || "";
+  document.getElementById("w-tt").value = c.timetable_path || "";
+  checkPathLive("w-dcim", "dir", "w-dcim-hint");
+  checkPathLive("w-uni", "dir", "w-uni-hint");
+  renderWizardStep2();
+}
+
+function showWizardStep(n) {
+  [1, 2, 3].forEach(i => {
+    document.getElementById("wiz-" + i).classList.toggle("hidden", i !== n);
+    document.getElementById("wprog-" + i).classList.toggle("active", i === n);
+  });
+}
+
+async function wizardSaveStep1() {
+  clearMsg();
+  const payload = {
+    ...app.config,
+    semester_name: document.getElementById("w-sem-name").value.trim(),
+    active_term: document.getElementById("w-term").value,
+    dcim_dir: document.getElementById("w-dcim").value.trim(),
+    uni_dir: document.getElementById("w-uni").value.trim(),
+    rclone_remote: document.getElementById("w-remote").value.trim(),
+    rclone_folder: document.getElementById("w-rfolder").value.trim(),
+    data_dir: document.getElementById("w-data").value.trim(),
+    timetable_path: document.getElementById("w-tt").value.trim(),
+  };
+  try {
+    const res = await api("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    app.config = res.config;
+    renderWizardStep2();
+    showWizardStep(2);
+  } catch (err) { showMsg(err.message, "err"); }
+}
+
+function renderWizardStep2() {
+  const codes = Object.keys(app.timetable.subjects || {}).sort();
+  document.getElementById("w-subj-list").innerHTML = codes.length
+    ? codes.map(c => `<span class="chip">${esc(c)} (${esc(app.timetable.subjects[c])}) <strong onclick="wizDelSubject('${esc(c)}')" style="margin-left:6px;color:var(--danger)">✕</strong></span>`).join("")
+    : `<span class="muted">No subjects yet.</span>`;
+  fillSubjectSelect(document.getElementById("w-slot-subj"), "", null);
+
+  const term = document.getElementById("w-term").value || "semester";
+  const slots = app.timetable[term] || [];
+  document.getElementById("w-slots-list").innerHTML = slots.length
+    ? `<table><tr><th>Day</th><th>Time</th><th>Subject</th><th></th></tr>` +
+      slots.map((s, i) => `<tr><td>${esc(s.day)}</td><td>${esc(s.start)}–${esc(s.end)}</td><td><strong>${esc(s.subject)}</strong></td><td><button class="soft" onclick="wizDelSlot('${term}',${i})">✕</button></td></tr>`).join("") + `</table>`
+    : `<span class="muted">No weekly slots added yet.</span>`;
+}
+
+function wizAddSubject() {
+  const code = document.getElementById("w-subj-code").value.trim().toUpperCase();
+  const name = document.getElementById("w-subj-name").value.trim() || code;
+  if (!/^[A-Z0-9_-]{1,16}$/.test(code)) return showMsg("Use a short subject code like CAL or CS101.", "err");
+  clearMsg(); app.timetable.subjects[code] = name;
+  document.getElementById("w-subj-code").value = ""; document.getElementById("w-subj-name").value = "";
+  renderWizardStep2();
+}
+function wizDelSubject(c) {
+  delete app.timetable.subjects[c];
+  app.timetable.semester = (app.timetable.semester || []).filter(s => s.subject !== c);
+  app.timetable.summer = (app.timetable.summer || []).filter(s => s.subject !== c);
+  renderWizardStep2();
+}
+function wizAddSlot() {
+  const term = document.getElementById("w-term").value || "semester";
+  const subject = document.getElementById("w-slot-subj").value;
+  if (!subject) return showMsg("Add a subject first.", "err");
+  app.timetable[term].push({
+    subject, day: document.getElementById("w-slot-day").value,
+    start: document.getElementById("w-slot-start").value, end: document.getElementById("w-slot-end").value, room: "",
+  });
+  renderWizardStep2();
+}
+function wizDelSlot(term, idx) { app.timetable[term].splice(idx, 1); renderWizardStep2(); }
+
+async function wizardSaveStep2() {
+  clearMsg();
+  if (!Object.keys(app.timetable.subjects).length) return showMsg("Add at least one subject first.", "err");
+  try {
+    const res = await api("/api/timetable", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(app.timetable) });
+    app.timetable = res.timetable;
+    const doc = await api("/api/doctor");
+    document.getElementById("w-doctor-list").innerHTML = doc.checks.map(c =>
+      `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center">
+         <span class="badge ${esc(c.status)}">${esc(c.status.toUpperCase())}</span><span>${esc(c.message)}</span>
+       </div>`
+    ).join("");
+    showWizardStep(3);
+  } catch (err) { showMsg(err.message, "err"); }
+}
+
+async function finishWizard() { app.tab = "inbox"; await bootstrap(); }
+
+/* --- NAV --- */
+function switchTab(name) {
+  const hasSubjects = Object.keys(app.timetable.subjects || {}).length > 0;
+  if (!hasSubjects && ["inbox","library","studio","add"].includes(name)) {
+    showMsg("Add at least one subject in Settings → Timetable & Subjects first.", "err");
+    name = "settings";
+    switchSettingsSub("tt");
+  }
+  app.tab = name;
+  ["inbox","library","studio","add","settings"].forEach(t => {
+    document.getElementById("view-" + t).classList.toggle("hidden", t !== name);
+    document.getElementById("tbtn-" + t).classList.toggle("active", t === name);
+  });
+  document.getElementById("sticky-bar").classList.toggle("hidden", name !== "inbox" || !app.items.length);
+  if (name === "library") loadLibraryTree();
+  if (name === "studio") initStudio();
+  if (name === "settings") { renderTimetableEditor(); loadDoctor(); }
+}
+
+function switchSettingsSub(sub) {
+  ["tt","prefs","health"].forEach(s => {
+    document.getElementById("sub-" + s).classList.toggle("hidden", s !== sub);
+    document.getElementById("sbtn-" + s).classList.toggle("active", s === sub);
+  });
+}
+
+function refreshSubjectDropdowns() {
+  fillSubjectSelect(document.getElementById("bulk-subject"), "", "Pick subject...");
+  fillSubjectSelect(document.getElementById("add-def-subj"), "", null);
+  fillSubjectSelect(document.getElementById("slot-subj"), "", null);
+  fillSubjectSelect(document.getElementById("ov-subj"), "", null);
+}
+
+/* --- 1. INBOX --- */
+function jumpToDate(d) { document.getElementById("date-input").value = d; loadInbox(); }
+function shiftDate(delta) {
+  const cur = new Date((document.getElementById("date-input").value || todayIso()) + "T12:00:00");
+  cur.setDate(cur.getDate() + delta);
+  jumpToDate(cur.toISOString().slice(0, 10));
+}
+
+async function loadInbox() {
+  if (!app.configured) return;
+  clearMsg();
+  app.date = document.getElementById("date-input").value || todayIso();
+  document.getElementById("inbox-human-date").textContent = fmtDate(app.date, true);
+
+  try {
+    const [qData, boot] = await Promise.all([
+      api("/api/queue?date=" + encodeURIComponent(app.date)),
+      api("/api/bootstrap"),
+    ]);
+    app.unsortedDates = boot.unsorted_dates || [];
+    app.items = qData.items;
+    app.slots = qData.slots;
+    app.dropped = qData.dropped || [];
+    app.selected.clear();
+
+    document.getElementById("day-classes-chips").innerHTML = app.slots.length
+      ? app.slots.map(s => `<span class="chip">${esc(s.start)}–${esc(s.end)} <strong>${esc(s.subject)}</strong></span>`).join("")
+      : `<span class="muted">No classes scheduled on this day</span>`;
+
+    const otherUnsorted = app.unsortedDates.filter(u => u.date !== app.date);
+    document.getElementById("unsorted-strip").classList.toggle("hidden", !otherUnsorted.length);
+    document.getElementById("unsorted-chips").innerHTML = otherUnsorted.map(u =>
+      `<span class="chip" onclick="jumpToDate('${esc(u.date)}')">${esc(fmtDate(u.date, false))} (${u.count})</span>`
+    ).join("");
+
+    document.getElementById("queue-summary").textContent = app.items.length
+      ? `${app.items.length} photo(s) waiting` + (qData.skipped ? ` · ${qData.skipped} already filed` : "")
+      : `All caught up for ${fmtDate(app.date, false)}` + (qData.skipped ? ` (${qData.skipped} filed)` : "");
+
+    if (qData.corrupt.length) showMsg("Skipped unreadable file(s): " + qData.corrupt.join(", "), "warn");
+    renderReview();
+    renderDropped();
+  } catch (err) { showMsg(err.message, "err"); }
+}
+
+function toggleMultiBar() {
+  app.showBulk = !app.showBulk;
+  document.getElementById("bulk-bar").classList.toggle("hidden", !app.showBulk);
+}
+
+function renderReview() {
+  const grid = document.getElementById("review-grid");
+  document.getElementById("sticky-bar").classList.toggle("hidden", app.tab !== "inbox" || !app.items.length);
+
+  if (!app.items.length) {
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:34px">
+      <div style="font-size:1.1rem;font-weight:700;margin-bottom:6px">You're caught up for ${esc(fmtDate(app.date, false))}</div>
+      <div class="muted">Check any waiting dates above, or open My Notes to view your class PDFs.</div>
+    </div>`;
+    return;
+  }
+
+  const codes = Object.keys(app.timetable.subjects || {}).sort();
+  grid.innerHTML = app.items.map((item, idx) => {
+    const needPick = item.include && !item.proposed_subject;
+    const cls = ["photo-card", !item.include ? "skipped" : "", needPick ? "needs-pick" : ""].join(" ");
+    const hhmm = item.capture_time.slice(11, 16) + (item.uncertain ? " (approx)" : "");
+    const badge = !item.include
+      ? `<span class="badge">Skipped</span>`
+      : item.proposed_subject
+      ? `<span class="badge ok">&#10003; ${esc(app.timetable.subjects[item.proposed_subject] || item.proposed_subject)}</span>`
+      : `<span class="badge warn">Pick class</span>`;
+    const chips = (!item.proposed_subject && item.candidates && item.candidates.length)
+      ? `<div class="chips">${item.candidates.map(c => `<span class="chip" onclick="setItemSubject(${idx}, '${esc(c.split(" ")[0])}')">${esc(c)}</span>`).join("")}</div>`
+      : "";
+
+    return `
+      <div class="${cls}">
+        <div class="thumb" onclick="openLightboxList(app.items.map(i=>i.source_path), ${idx})">
+          <img loading="lazy" src="/api/thumb?path=${encodeURIComponent(item.source_path)}" alt="">
+          <input type="checkbox" ${app.selected.has(idx) ? "checked" : ""}
+                 onclick="event.stopPropagation(); toggleSelect(${idx}, this.checked)">
+        </div>
+        <div class="photo-body">
+          <div class="between"><strong>${esc(hhmm)}</strong>${badge}</div>
+          ${chips}
+          <div class="row">
+            <select style="flex:1;min-width:0" onchange="setItemSubject(${idx}, this.value)">
+              <option value="">-- Choose subject --</option>
+              ${codes.map(c => `<option value="${esc(c)}" ${item.proposed_subject === c ? "selected" : ""}>${esc(c)} — ${esc(app.timetable.subjects[c])}</option>`).join("")}
+            </select>
+            <button class="${item.include ? "soft" : "danger"}" onclick="toggleInclude(${idx})">${item.include ? "Skip" : "Restore"}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+  updateFooterCounts();
+}
+
+function updateFooterCounts() {
+  let toFile = 0, toSkip = 0, needPick = 0;
+  for (const it of app.items) {
+    if (!it.include) toSkip++;
+    else if (!it.proposed_subject) needPick++;
+    else toFile++;
+  }
+  document.getElementById("footer-counts").textContent =
+    `${toFile} ready to file` + (toSkip ? ` · ${toSkip} skipped` : "") + (needPick ? ` · ${needPick} need a subject` : "");
+}
+
+function toggleSelect(idx, checked) {
+  if (checked) app.selected.add(idx); else app.selected.delete(idx);
+  if (app.selected.size > 0 && !app.showBulk) toggleMultiBar();
+}
+function toggleSelectAll() {
+  if (app.selected.size === app.items.length) app.selected.clear();
+  else app.items.forEach((_, i) => app.selected.add(i));
+  renderReview();
+}
+function setItemSubject(idx, code) { app.items[idx].proposed_subject = code || null; if (code) app.items[idx].include = true; renderReview(); }
+function toggleInclude(idx) { app.items[idx].include = !app.items[idx].include; renderReview(); }
+function applyBulkSubject() {
+  const code = document.getElementById("bulk-subject").value;
+  if (!code || !app.selected.size) return;
+  for (const idx of app.selected) { app.items[idx].proposed_subject = code; app.items[idx].include = true; }
+  renderReview();
+}
+function dropSelected() { for (const idx of app.selected) app.items[idx].include = false; renderReview(); }
+
+async function commitQueue() {
+  const needPick = app.items.filter(i => i.include && !i.proposed_subject);
+  if (needPick.length && !confirm(`${needPick.length} photo(s) still need a subject and will be left unsorted. Continue?`)) return;
+  const btn = document.getElementById("commit-btn"); btn.disabled = true; btn.textContent = "Saving...";
+  try {
+    const res = await api("/api/commit", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: app.date, items: app.items }),
+    });
+    await loadInbox();
+    const note = res.backup_ok ? `Backed up ${res.uploaded} item(s).` : "Saved locally (Drive backup retries when online).";
+    showMsg(`Filed ${res.filed} photo(s), built ${res.pdfs_built.length} PDF(s). ${note}`, res.backup_ok ? "ok" : "warn");
+  } catch (err) { showMsg(err.message, "err"); }
+  finally { btn.disabled = false; btn.textContent = "File Photos & Save PDF"; }
+}
+
+function renderDropped() {
+  const p = document.getElementById("dropped-panel");
+  if (!app.dropped.length) { p.classList.add("hidden"); return; }
+  p.classList.remove("hidden");
+  document.getElementById("dropped-summary").textContent = `Skipped photos on this day (${app.dropped.length}) — click to restore`;
+  document.getElementById("dropped-list").innerHTML = app.dropped.map(d =>
+    `<span class="chip" onclick="restoreDropped(${d.id})">Restore ${esc(d.filename)} (${esc(d.capture_time.slice(11, 16))})</span>`
+  ).join("");
+}
+async function restoreDropped(id) {
+  await api("/api/restore-dropped", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+  await loadInbox(); showMsg("Photo restored to Inbox.", "ok");
+}
+
+/* --- 2. MY NOTES (HIERARCHICAL EXPLORER) --- */
+async function loadLibraryTree() {
+  try {
+    app.treeData = await api("/api/library-tree");
+    app.fixMoves = {};
+    document.getElementById("save-fixes-btn").classList.add("hidden");
+    const subjs = app.treeData.subjects || [];
+    if (!app.activeSubject && subjs.length) {
+      const firstNonEmpty = subjs.find(s => s.total_count > 0) || subjs[0];
+      app.activeSubject = firstNonEmpty.code;
+    }
+    renderTreeSidebar();
+    renderTreeContent();
+  } catch (err) { showMsg(err.message, "err"); }
+}
+
+function selectTreeSubject(code) {
+  app.activeSubject = code;
+  app.activeCat = "class";
+  app.activeDate = null;
+  renderTreeSidebar();
+  renderTreeContent();
+}
+function selectTreeCategory(code, cat, dateStr = null) {
+  app.activeSubject = code;
+  app.activeCat = cat;
+  app.activeDate = dateStr;
+  renderTreeSidebar();
+  renderTreeContent();
+}
+
+function renderTreeSidebar() {
+  const box = document.getElementById("tree-sidebar");
+  const subjs = app.treeData?.subjects || [];
+  if (!subjs.length) { box.innerHTML = `<div class="muted">No subjects yet.</div>`; return; }
+
+  const catLabels = { class: "Class Boards", drive: "Drive Files", assignment: "Assignments", other: "Other" };
+  box.innerHTML = subjs.map(s => {
+    const isOpen = s.code === app.activeSubject;
+    let subHtml = "";
+    if (isOpen) {
+      subHtml = `<div class="tree-sub">` + Object.keys(catLabels).map(catKey => {
+        const groups = s.categories[catKey] || [];
+        const cnt = groups.reduce((acc, g) => acc + g.items.length, 0);
+        const catActive = app.activeCat === catKey && !app.activeDate;
+        const datesHtml = (app.activeCat === catKey && groups.length)
+          ? `<div class="tree-sub">` + groups.map(g =>
+              `<div class="tree-node ${app.activeDate === g.date ? "active" : ""}" onclick="selectTreeCategory('${esc(s.code)}','${catKey}','${esc(g.date)}')">
+                 <span>${esc(fmtDate(g.date, false))}</span><span class="muted">${g.items.length}</span>
+               </div>`
+            ).join("") + `</div>`
+          : "";
+        return `<div class="tree-node ${catActive ? "active" : ""}" onclick="selectTreeCategory('${esc(s.code)}','${catKey}',null)">
+                  <span>${catLabels[catKey]}</span><span class="muted">${cnt}</span>
+                </div>${datesHtml}`;
+      }).join("") + `</div>`;
+    }
+    return `<div class="tree-node ${isOpen ? "active" : ""}" onclick="selectTreeSubject('${esc(s.code)}')">
+              <span>${esc(s.code)} · ${esc(s.name)}</span><span class="muted">${s.total_count}</span>
+            </div>${subHtml}`;
+  }).join("");
+}
+
+function renderTreeContent() {
+  const hdr = document.getElementById("tree-header");
+  const grid = document.getElementById("tree-grid");
+  const subjObj = (app.treeData?.subjects || []).find(s => s.code === app.activeSubject);
+  if (!subjObj) {
+    hdr.classList.add("hidden"); grid.innerHTML = ""; return;
+  }
+
+  const groups = subjObj.categories[app.activeCat] || [];
+  const filteredGroups = app.activeDate ? groups.filter(g => g.date === app.activeDate) : groups;
+  const allItems = filteredGroups.flatMap(g => g.items);
+
+  hdr.classList.remove("hidden");
+  const dateLabel = app.activeDate ? ` &rsaquo; ${esc(fmtDate(app.activeDate, true))}` : "";
+  const pdfBtns = filteredGroups.filter(g => g.pdf_path).map(g =>
+    `<a href="/api/pdf?path=${encodeURIComponent(g.pdf_path)}" target="_blank">
+       <button class="primary" type="button">Open ${esc(fmtDate(g.date, false))} PDF</button>
+     </a>`
+  ).join("");
+  const addTargetDate = app.activeDate || todayIso();
+
+  hdr.innerHTML = `
+    <div class="between">
+      <div>
+        <div class="muted">${esc(app.treeData.semester_name)} &rsaquo; ${esc(subjObj.name)} &rsaquo; ${esc(app.activeCat.toUpperCase())}${dateLabel}</div>
+        <div style="font-weight:700;font-size:1.05rem;margin-top:2px">${allItems.length} filed item(s)</div>
+      </div>
+      <div class="row">
+        ${pdfBtns}
+        <button class="soft" onclick="addIntoClass('${esc(subjObj.code)}','${esc(addTargetDate)}','${esc(app.activeCat)}')">+ Add More Here</button>
+      </div>
+    </div>
+  `;
+
+  if (!allItems.length) {
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:28px" class="muted">
+      No files in this folder yet. Click <strong>+ Add More Here</strong> to add notes or photos.
+    </div>`;
+    return;
+  }
+
+  const codes = Object.keys(app.timetable.subjects || {}).sort();
+  const imgPaths = allItems.filter(x => x.is_image).map(x => x.dest_path);
+
+  grid.innerHTML = allItems.map(it => {
+    const media = it.is_image
+      ? `<div class="thumb" onclick="openLightboxList(${JSON.stringify(imgPaths).replace(/"/g, "&quot;")}, ${imgPaths.indexOf(it.dest_path)})">
+           <img loading="lazy" src="/api/thumb?path=${encodeURIComponent(it.dest_path)}" alt="">
+         </div>`
+      : `<div style="padding:26px;text-align:center;background:var(--bg);font-weight:700" class="muted">${esc(it.filename)}</div>`;
+
+    const moveSel = it.item_type === "class"
+      ? `<select style="flex:1;min-width:0" onchange="queueFix(${it.id}, '${esc(it.class_date)}', '${esc(it.subject)}', this.value)">
+           ${codes.map(c => `<option value="${esc(c)}" ${c === it.subject ? "selected" : ""}>${esc(c)}</option>`).join("")}
+         </select>`
+      : `<span class="badge ok">${esc(it.item_type)}</span>`;
+
+    return `<div class="photo-card">${media}<div class="photo-body">
+      <div class="between">
+        <strong>${esc(fmtDate(it.class_date, false))}</strong>
+        <span class="badge ${it.synced ? "ok" : "warn"}">${it.synced ? "Backed up" : "Pending"}</span>
+      </div>
+      <div class="muted" style="font-size:0.78rem;word-break:break-all">${esc(it.filename)}</div>
+      <div class="row">${moveSel}<button class="danger" onclick="deleteFiledItem(${it.id})">Remove</button></div>
+    </div></div>`;
+  }).join("");
+}
+
+function addIntoClass(subj, dateIso, cat) {
+  switchTab("add");
+  document.getElementById("add-def-subj").value = subj;
+  document.getElementById("add-def-date").value = dateIso;
+  document.getElementById("add-def-type").value = cat;
+  document.getElementById("add-def-human").textContent = fmtDate(dateIso, false);
+  showMsg(`Ready to add files directly into ${subj} (${fmtDate(dateIso, false)} · ${cat}).`, "ok");
+}
+
+function queueFix(rowId, classDate, origSubj, newSubj) {
+  if (newSubj === origSubj) delete app.fixMoves[rowId];
+  else app.fixMoves[rowId] = { date: classDate, subject: newSubj };
+  document.getElementById("save-fixes-btn").classList.toggle("hidden", Object.keys(app.fixMoves).length === 0);
+}
+
+async function saveFixes() {
+  const byDate = {};
+  for (const [id, info] of Object.entries(app.fixMoves)) {
+    if (!byDate[info.date]) byDate[info.date] = {};
+    byDate[info.date][id] = info.subject;
+  }
+  let moved = 0;
+  for (const [d, moves] of Object.entries(byDate)) {
+    const r = await api("/api/fix", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: d, moves }) });
+    moved += r.moved;
+  }
+  await loadLibraryTree();
+  showMsg(`Moved ${moved} photo(s) and updated class PDFs.`, "ok");
+}
+
+async function deleteFiledItem(id) {
+  if (!confirm("Remove this copy from your Uni folder? (Original camera photos are never touched.)")) return;
+  await api("/api/delete-item", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+  await loadLibraryTree();
+  showMsg("Removed item and updated PDF.", "ok");
+}
+
+async function undoLastBatch() {
+  if (!confirm("Undo your last filing? Local copies will be removed (copies already on Google Drive remain).")) return;
+  const res = await api("/api/undo", { method: "POST" });
+  await loadInbox();
+  await loadLibraryTree();
+  showMsg(res.undone ? `Undid last batch (${res.filed} file(s) removed).` : "Nothing to undo.", res.undone ? "ok" : "warn");
+}
+
+/* --- 3. PDF STUDIO --- */
+async function initStudio() {
+  if (!app.treeData) app.treeData = await api("/api/library-tree");
+  const allSubjs = Object.keys(app.timetable.subjects || {}).sort();
+  if (!app.studioSubjects.size) allSubjs.forEach(s => app.studioSubjects.add(s));
+  renderStudioSubjects();
+  refreshStudioList();
+
+  const hist = app.treeData.exports || [];
+  document.getElementById("exp-history-card").classList.toggle("hidden", !hist.length);
+  document.getElementById("exp-history").innerHTML = hist.map(e =>
+    `<a href="/api/pdf?path=${encodeURIComponent(e.path)}" target="_blank"><button class="soft" type="button">${esc(e.name)}</button></a>`
+  ).join("");
+}
+
+function renderStudioSubjects() {
+  const allSubjs = Object.keys(app.timetable.subjects || {}).sort();
+  document.getElementById("exp-subjects").innerHTML = allSubjs.map(c =>
+    `<span class="chip ${app.studioSubjects.has(c) ? "active" : ""}" onclick="toggleStudioSubject('${esc(c)}')">
+       ${esc(c)} — ${esc(app.timetable.subjects[c])}
+     </span>`
+  ).join("");
+}
+
+function toggleStudioSubject(code) {
+  if (app.studioSubjects.has(code)) app.studioSubjects.delete(code);
+  else app.studioSubjects.add(code);
+  renderStudioSubjects();
+  refreshStudioList();
+}
+
+async function refreshStudioList() {
+  const fromD = document.getElementById("exp-from").value;
+  const toD = document.getElementById("exp-to").value;
+  document.getElementById("exp-from-human").textContent = fromD ? fmtDate(fromD, false) : "";
+  document.getElementById("exp-to-human").textContent = toD ? fmtDate(toD, false) : "";
+
+  const data = await api("/api/library");
+  app.studioItems = data.items.filter(it => {
+    if (!it.is_image) return false;
+    if (app.studioSubjects.size && !app.studioSubjects.has(it.subject)) return false;
+    if (fromD && it.class_date < fromD) return false;
+    if (toD && it.class_date > toD) return false;
+    return true;
+  });
+  app.studioSelectedIds = new Set(app.studioItems.map(i => i.id));
+  renderStudioGrid();
+}
+
+function studioSelectAll(yes) {
+  app.studioSelectedIds = yes ? new Set(app.studioItems.map(i => i.id)) : new Set();
+  renderStudioGrid();
+}
+
+function renderStudioGrid() {
+  document.getElementById("exp-count").textContent = app.studioSelectedIds.size;
+  const grid = document.getElementById("exp-preview-grid");
+  if (!app.studioItems.length) {
+    grid.innerHTML = `<div class="muted" style="grid-column:1/-1;padding:12px">No filed photos match your subject/date filters.</div>`;
+    return;
+  }
+  grid.innerHTML = app.studioItems.map(it => {
+    const sel = app.studioSelectedIds.has(it.id);
+    return `<div class="photo-card ${sel ? "" : "skipped"}">
+      <div class="thumb" onclick="toggleStudioItem(${it.id})">
+        <img loading="lazy" src="/api/thumb?path=${encodeURIComponent(it.dest_path)}" alt="">
+        <input type="checkbox" ${sel ? "checked" : ""} onclick="event.stopPropagation(); toggleStudioItem(${it.id})">
+      </div>
+      <div class="photo-body">
+        <div class="between"><strong>${esc(it.subject)}</strong><span class="muted">${esc(fmtDate(it.class_date, false))}</span></div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function toggleStudioItem(id) {
+  if (app.studioSelectedIds.has(id)) app.studioSelectedIds.delete(id);
+  else app.studioSelectedIds.add(id);
+  renderStudioGrid();
+}
+
+async function generateCustomPdf() {
+  if (!app.studioSelectedIds.size) return showMsg("Select at least one photo to include.", "warn");
+  try {
+    const res = await api("/api/export-pdf", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        item_ids: Array.from(app.studioSelectedIds),
+        title: document.getElementById("exp-title").value,
+        output_name: document.getElementById("exp-filename").value,
+        cover_note: document.getElementById("exp-note").value,
+        include_dividers: document.getElementById("exp-dividers").checked,
+      }),
+    });
+    showMsg(`Built ${res.filename} (${res.pages} pages from ${res.photos} photo(s)). Opening PDF...`, "ok");
+    window.open("/api/pdf?path=" + encodeURIComponent(res.pdf_path), "_blank");
+    app.treeData = await api("/api/library-tree");
+    initStudio();
+  } catch (err) { showMsg(err.message, "err"); }
+}
+
+/* --- 4. ADD FILES --- */
+const dz = document.getElementById("dropzone");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("over"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("over"); queueUploadFiles(e.dataTransfer.files); });
+
+function ensureAddReady() {
+  if (Object.keys(app.timetable.subjects || {}).length) return true;
+  showMsg("Add at least one subject in Settings → Timetable & Subjects before adding files.", "err");
+  closeDirBrowser();
+  switchTab("settings");
+  switchSettingsSub("tt");
+  return false;
+}
+
+function queueUploadFiles(files) {
+  if (!ensureAddReady()) {
+    document.getElementById("add-files-input").value = "";
+    return;
+  }
+  const s = document.getElementById("add-def-subj").value || Object.keys(app.timetable.subjects || {})[0] || "";
+  const d = document.getElementById("add-def-date").value || todayIso();
+  const t = document.getElementById("add-def-type").value || "other";
+  for (const f of files) app.uploadQueue.push({ kind: "browser", file: f, name: f.name, subject: s, date: d, type: t, status: "Ready" });
+  document.getElementById("add-files-input").value = "";
+  renderUploadQueue();
+}
+
+function queueLocalFile(pathStr, name) {
+  if (!ensureAddReady()) return;
+  const s = document.getElementById("add-def-subj").value || Object.keys(app.timetable.subjects || {})[0] || "";
+  const d = document.getElementById("add-def-date").value || todayIso();
+  const t = document.getElementById("add-def-type").value || "other";
+  app.uploadQueue.push({ kind: "local", path: pathStr, name, subject: s, date: d, type: t, status: "Ready" });
+  renderUploadQueue();
+}
+
+function applyDefaultsToUploadRows() {
+  const s = document.getElementById("add-def-subj").value;
+  const d = document.getElementById("add-def-date").value;
+  const t = document.getElementById("add-def-type").value;
+  document.getElementById("add-def-human").textContent = d ? fmtDate(d, false) : "";
+  for (const r of app.uploadQueue) { if (s) r.subject = s; if (d) r.date = d; r.type = t; }
+  renderUploadQueue();
+}
+function clearUploadQueue() { app.uploadQueue = []; renderUploadQueue(); }
+
+function renderUploadQueue() {
+  document.getElementById("upload-controls").classList.toggle("hidden", !app.uploadQueue.length);
+  const box = document.getElementById("upload-queue-table");
+  const btn = document.getElementById("upload-all-btn");
+  if (!app.uploadQueue.length) { box.innerHTML = ""; btn.disabled = false; return; }
+  const codes = Object.keys(app.timetable.subjects || {}).sort();
+  if (!codes.length) {
+    box.innerHTML = `<p class="muted" style="padding:8px 0">Add at least one subject in Settings before filing these files.</p>`;
+    btn.disabled = true;
+    return;
+  }
+  btn.disabled = false;
+  box.innerHTML = `<table><tr><th>File</th><th>Subject</th><th>Date</th><th>Folder</th><th>Status</th><th></th></tr>` +
+    app.uploadQueue.map((r, i) => `<tr>
+      <td>${esc(r.name)}</td>
+      <td><select onchange="app.uploadQueue[${i}].subject=this.value">${codes.includes(r.subject) ? "" : `<option value="" selected>Pick subject...</option>`}${codes.map(c => `<option value="${esc(c)}" ${c === r.subject ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></td>
+      <td><input type="date" value="${esc(r.date)}" onchange="app.uploadQueue[${i}].date=this.value"></td>
+      <td><select onchange="app.uploadQueue[${i}].type=this.value">${["other","drive","assignment","class"].map(tp => `<option value="${tp}" ${tp === r.type ? "selected" : ""}>${tp}</option>`).join("")}</select></td>
+      <td>${esc(r.status)}</td>
+      <td><button class="soft" onclick="app.uploadQueue.splice(${i},1);renderUploadQueue()">✕</button></td>
+    </tr>`).join("") + `</table>`;
+}
+
+async function uploadAllFiles() {
+  if (!ensureAddReady()) return;
+  const codes = Object.keys(app.timetable.subjects || {}).sort();
+  if (app.uploadQueue.some(r => !codes.includes(r.subject) || !r.date)) {
+    showMsg("Each file needs a valid Subject and Date before filing.", "err");
+    renderUploadQueue();
+    return;
+  }
+  const btn = document.getElementById("upload-all-btn"); btn.disabled = true;
+  let filed = 0, skipped = 0;
+  for (let i = 0; i < app.uploadQueue.length; i++) {
+    const r = app.uploadQueue[i]; r.status = "Saving..."; renderUploadQueue();
+    const isLast = i === app.uploadQueue.length - 1;
+    try {
+      let res;
+      if (r.kind === "local") {
+        res = await api("/api/add-local", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: r.path, subject: r.subject, date: r.date, type: r.type, skip_backup: !isLast }),
+        });
+      } else {
+        res = await api("/api/add", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/octet-stream",
+            "X-Filename": encodeURIComponent(r.name),
+            "X-Subject": r.subject, "X-Date": r.date, "X-Type": r.type,
+            "X-Skip-Backup": isLast ? "0" : "1",
+          },
+          body: await r.file.arrayBuffer(),
+        });
+      }
+      if (res.skipped) { r.status = "Already filed"; skipped++; } else { r.status = "Filed"; filed++; }
+    } catch (err) { r.status = "Error: " + err.message; }
+    renderUploadQueue();
+  }
+  btn.disabled = false;
+  showMsg(`Added ${filed} file(s)` + (skipped ? `, ${skipped} duplicate(s) skipped.` : "."), "ok");
+}
+
+/* --- 5. SETTINGS & TIMETABLE --- */
+function renderTimetableEditor() {
+  const tt = app.timetable;
+  const codes = Object.keys(tt.subjects || {}).sort();
+  fillSubjectSelect(document.getElementById("slot-subj"), "", null);
+  fillSubjectSelect(document.getElementById("ov-subj"), "", null);
+
+  document.getElementById("subjects-table").innerHTML = codes.length
+    ? `<table><tr><th>Code</th><th>Name</th><th></th></tr>` + codes.map(c =>
+        `<tr><td><strong>${esc(c)}</strong></td><td><input value="${esc(tt.subjects[c])}" onchange="app.timetable.subjects['${esc(c)}']=this.value" style="width:100%"></td><td><button class="danger" onclick="deleteSubject('${esc(c)}')">✕</button></td></tr>`
+      ).join("") + `</table>` : `<p class="muted">No subjects yet.</p>`;
+
+  const term = document.getElementById("view-term-slots").value;
+  const slots = tt[term] || [];
+  document.getElementById("slots-table").innerHTML = slots.length
+    ? `<table><tr><th>Day</th><th>Time</th><th>Subject</th><th>Room</th><th></th></tr>` + slots.map((s, idx) =>
+        `<tr><td>${esc(s.day)}</td><td>${esc(s.start)}–${esc(s.end)}</td><td><strong>${esc(s.subject)}</strong></td><td>${esc(s.room)}</td><td><button class="danger" onclick="app.timetable['${term}'].splice(${idx},1);renderTimetableEditor()">✕</button></td></tr>`
+      ).join("") + `</table>` : `<p class="muted">No slots in ${term}.</p>`;
+
+  const ovs = tt.overrides || [];
+  document.getElementById("overrides-table").innerHTML = ovs.length
+    ? `<table><tr><th>Date</th><th>Action</th><th>Subject</th><th>Time</th><th></th></tr>` + ovs.map((o, idx) =>
+        `<tr><td>${esc(fmtDate(o.date, false))}</td><td>${esc(o.action)}</td><td><strong>${esc(o.subject)}</strong></td><td>${esc(o.start || "")}${o.end ? "–" + esc(o.end) : ""}</td><td><button class="danger" onclick="app.timetable.overrides.splice(${idx},1);renderTimetableEditor()">✕</button></td></tr>`
+      ).join("") + `</table>` : ``;
+  toggleOverrideFields();
+}
+
+function addSubject() {
+  const code = document.getElementById("new-subj-code").value.trim().toUpperCase();
+  const name = document.getElementById("new-subj-name").value.trim() || code;
+  if (!/^[A-Z0-9_-]{1,16}$/.test(code)) return showMsg("Use a short subject code like CAL or CS101.", "err");
+  app.timetable.subjects[code] = name;
+  document.getElementById("new-subj-code").value = ""; document.getElementById("new-subj-name").value = "";
+  renderTimetableEditor();
+}
+function deleteSubject(c) {
+  delete app.timetable.subjects[c];
+  app.timetable.semester = (app.timetable.semester || []).filter(s => s.subject !== c);
+  app.timetable.summer = (app.timetable.summer || []).filter(s => s.subject !== c);
+  app.timetable.overrides = (app.timetable.overrides || []).filter(o => o.subject !== c);
+  renderTimetableEditor();
+}
+function addSlot() {
+  const term = document.getElementById("view-term-slots").value;
+  const subject = document.getElementById("slot-subj").value;
+  if (!subject) return showMsg("Add a subject first.", "err");
+  app.timetable[term].push({
+    subject, day: document.getElementById("slot-day").value,
+    start: document.getElementById("slot-start").value, end: document.getElementById("slot-end").value,
+    room: document.getElementById("slot-room").value.trim(),
+  });
+  renderTimetableEditor();
+}
+function toggleOverrideFields() {
+  const act = document.getElementById("ov-action").value;
+  document.getElementById("ov-from").classList.toggle("hidden", act !== "move");
+  document.getElementById("ov-end").classList.toggle("hidden", act === "cancel");
+  document.getElementById("ov-room").classList.toggle("hidden", act === "cancel");
+}
+function addOverride() {
+  const d = document.getElementById("ov-date").value, subject = document.getElementById("ov-subj").value;
+  if (!d || !subject) return showMsg("Pick date and subject.", "err");
+  app.timetable.overrides.push({
+    date: d, action: document.getElementById("ov-action").value, subject,
+    from_start: document.getElementById("ov-from").value, start: document.getElementById("ov-start").value,
+    end: document.getElementById("ov-end").value, room: document.getElementById("ov-room").value.trim(), term: "",
+  });
+  renderTimetableEditor();
+}
+async function saveTimetable() {
+  try {
+    const res = await api("/api/timetable", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(app.timetable) });
+    app.timetable = res.timetable;
+    refreshSubjectDropdowns(); renderTimetableEditor();
+    showMsg("Timetable saved.", "ok");
+  } catch (err) { showMsg(err.message, "err"); }
+}
+
+function populateSettingsForm() {
+  const c = app.config;
+  document.getElementById("cfg-active-term").value = c.active_term || "semester";
+  document.getElementById("cfg-semester-name").value = c.semester_name || "Fall-2026";
+  document.getElementById("cfg-dcim").value = c.dcim_dir || "";
+  document.getElementById("cfg-uni").value = c.uni_dir || "";
+  document.getElementById("cfg-remote").value = c.rclone_remote || "gdrive";
+  document.getElementById("cfg-rfolder").value = c.rclone_folder || "UniBackup";
+  document.getElementById("cfg-grace-before").value = c.grace_before_min ?? 15;
+  document.getElementById("cfg-grace-after").value = c.grace_after_min ?? 20;
+  document.getElementById("cfg-pdf-edge").value = c.pdf_max_edge ?? 2200;
+  document.getElementById("cfg-pdf-qual").value = c.pdf_jpeg_quality ?? 80;
+  document.getElementById("cfg-data").value = c.data_dir || "";
+  document.getElementById("cfg-tt").value = c.timetable_path || "";
+  document.getElementById("cfg-ledger").value = c.ledger_path || "";
+  document.getElementById("cfg-queue").value = c.queue_path || "";
+  checkPathLive("cfg-dcim", "dir", "cfg-dcim-hint");
+  checkPathLive("cfg-uni", "dir", "cfg-uni-hint");
+}
+
+async function saveSettings() {
+  const payload = {
+    active_term: document.getElementById("cfg-active-term").value,
+    semester_name: document.getElementById("cfg-semester-name").value.trim(),
+    dcim_dir: document.getElementById("cfg-dcim").value.trim(),
+    uni_dir: document.getElementById("cfg-uni").value.trim(),
+    rclone_remote: document.getElementById("cfg-remote").value.trim(),
+    rclone_folder: document.getElementById("cfg-rfolder").value.trim(),
+    grace_before_min: Number(document.getElementById("cfg-grace-before").value),
+    grace_after_min: Number(document.getElementById("cfg-grace-after").value),
+    pdf_max_edge: Number(document.getElementById("cfg-pdf-edge").value),
+    pdf_jpeg_quality: Number(document.getElementById("cfg-pdf-qual").value),
+    data_dir: document.getElementById("cfg-data").value.trim(),
+    timetable_path: document.getElementById("cfg-tt").value.trim(),
+    ledger_path: document.getElementById("cfg-ledger").value.trim(),
+    queue_path: document.getElementById("cfg-queue").value.trim(),
+  };
+  try {
+    await api("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    await bootstrap(app.date);
+    showMsg("Settings saved.", "ok");
+  } catch (err) { showMsg(err.message, "err"); }
+}
+
+async function loadDoctor() {
+  const data = await api("/api/doctor");
+  document.getElementById("doctor-list").innerHTML = data.checks.map(c =>
+    `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center">
+       <span class="badge ${esc(c.status)}">${esc(c.status.toUpperCase())}</span><span>${esc(c.message)}</span>
+     </div>`
+  ).join("");
+  const st = data.status;
+  document.getElementById("status-grid").innerHTML = st
+    ? `<div class="card" style="margin:0"><div class="muted">Pending Backup</div><strong>${st.pending_uploads}</strong></div>
+       <div class="card" style="margin:0"><div class="muted">Unsorted (7d)</div><strong>${st.unsorted_7d}</strong></div>
+       <div class="card" style="margin:0"><div class="muted">Storage Used</div><strong>${st.storage_mb} MB</strong></div>
+       <div class="card" style="margin:0"><div class="muted">Last Backup</div><strong>${esc(st.last_backup)}</strong></div>`
+    : "";
+}
+
+async function toggleDryRun(val) {
+  const res = await api("/api/dry-run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dry_run: val }) });
+  app.dryRun = res.dry_run;
+  document.getElementById("dry-banner").classList.toggle("hidden", !app.dryRun);
+}
+
+async function runBackupNow() {
+  const res = await api("/api/backup", { method: "POST" });
+  showMsg(res.ok ? `Backup complete (${res.uploaded} item(s) uploaded).` : "Offline or rclone not set up yet — local files are safe.", res.ok ? "ok" : "warn");
+  if (app.tab === "settings") loadDoctor();
+}
+
+/* --- FOLDER & FILE BROWSER --- */
+async function checkPathLive(inputId, kind, hintId) {
+  const val = document.getElementById(inputId).value.trim();
+  const el = document.getElementById(hintId);
+  if (!val) { el.textContent = "Required"; el.className = "path-hint bad"; return; }
+  try {
+    const res = await api(`/api/check-path?kind=${kind}&path=${encodeURIComponent(val)}`);
+    el.textContent = res.message;
+    el.className = "path-hint " + (res.ok ? "good" : "bad");
+  } catch (_) {}
+}
+
+async function openDirBrowser(inputId, fileMode = false) {
+  if (fileMode && !ensureAddReady()) return;
+  app.dirTargetInput = inputId;
+  app.dirFileMode = fileMode;
+  document.getElementById("dir-modal-title").textContent = fileMode ? "Pick Files From Device Folder" : "Choose Folder";
+  document.getElementById("mkdir-row").classList.toggle("hidden", fileMode);
+  document.getElementById("dir-pick-btn").textContent = fileMode ? "Done" : "Use This Folder";
+  document.getElementById("dir-modal").classList.add("open");
+  const start = inputId ? document.getElementById(inputId).value.trim() : "";
+  await loadDir(start);
+}
+
+async function loadDir(pathStr) {
+  const data = await api(`/api/browse-dirs?files=${app.dirFileMode ? 1 : 0}&path=${encodeURIComponent(pathStr || "")}`);
+  app.dirCurrentPath = data.current;
+  document.getElementById("dir-current").textContent = data.current;
+  document.getElementById("dir-info").textContent = data.readable
+    ? (data.image_count ? `${data.image_count} photo(s) in this folder` : `${data.dirs.length} subfolder(s)`)
+    : "Cannot read this folder";
+
+  let html = data.parent ? `<div class="dir-item" onclick="loadDir('${esc(data.parent)}')"><span>&#11014; .. (Up one folder)</span></div>` : "";
+  html += data.dirs.map(d => `<div class="dir-item" onclick="loadDir('${esc(d.path)}')"><span>&#128193; ${esc(d.name)}</span></div>`).join("");
+  if (app.dirFileMode && data.files.length) {
+    html += data.files.map(f =>
+      `<div class="dir-item" onclick="queueLocalFile('${esc(f.path)}','${esc(f.name)}'); this.style.background='var(--ok-soft)'">
+         <span>&#128196; ${esc(f.name)}</span><span class="muted">${f.size_kb} KB · + Add</span>
+       </div>`
+    ).join("");
+  }
+  document.getElementById("dir-list").innerHTML = html || `<div class="muted" style="padding:10px">Empty folder</div>`;
+}
+
+async function createFolderHere() {
+  const name = document.getElementById("new-folder-name").value.trim();
+  if (!name) return;
+  try {
+    const res = await api("/api/mkdir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ parent: app.dirCurrentPath, name }) });
+    document.getElementById("new-folder-name").value = "";
+    await loadDir(res.path);
+  } catch (err) { alert(err.message); }
+}
+
+function pickCurrentDir() {
+  if (!app.dirFileMode && app.dirTargetInput && app.dirCurrentPath) {
+    const inp = document.getElementById(app.dirTargetInput);
+    inp.value = app.dirCurrentPath;
+    inp.dispatchEvent(new Event("input"));
+  }
+  closeDirBrowser();
+}
+function closeDirBrowser() { document.getElementById("dir-modal").classList.remove("open"); }
+
+/* --- LIGHTBOX --- */
+function openLightboxList(paths, idx) {
+  app.lightboxList = paths; app.lightboxIdx = idx;
+  document.getElementById("lightbox-img").src = "/api/thumb?full=1&path=" + encodeURIComponent(paths[idx]);
+  document.getElementById("lightbox").classList.add("open");
+}
+function stepLightbox(delta) {
+  if (!app.lightboxList.length) return;
+  app.lightboxIdx = (app.lightboxIdx + delta + app.lightboxList.length) % app.lightboxList.length;
+  document.getElementById("lightbox-img").src = "/api/thumb?full=1&path=" + encodeURIComponent(app.lightboxList[app.lightboxIdx]);
+}
+function closeLightbox() { document.getElementById("lightbox").classList.remove("open"); document.getElementById("lightbox-img").src = ""; }
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("lightbox").classList.contains("open")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") stepLightbox(-1);
+  if (e.key === "ArrowRight") stepLightbox(1);
+});
+
+async function shutdownServer() {
+  try { await api("/api/shutdown", { method: "POST" }); } catch (_) {}
+  document.body.innerHTML = "<div style='padding:40px;font-family:sans-serif'><h2>notes stopped.</h2><p>You can close this tab now.</p></div>";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  bootstrap(new URLSearchParams(location.search).get("date"));
+});
+</script>
+</body>
+</html>
