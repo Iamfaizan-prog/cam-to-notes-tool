@@ -1,0 +1,85 @@
+[subjects.CAL]
+name = "Calculus II"
+
+[subjects.PHY]
+name = "Physics I"
+
+[subjects.CS]
+name = "Data Structures"
+
+# --- Regular Semester Slots ---
+[[semester.slots]]
+subject = "CAL"
+day = "mon"
+start = "09:00"
+end = "10:30"
+room = "B-204"
+
+[[semester.slots]]
+subject = "PHY"
+day = "mon"
+start = "10:30"
+end = "12:00"
+room = "A-101"
+
+[[semester.slots]]
+subject = "CS"
+day = "tue"
+start = "14:00"
+end = "15:30"
+room = "Lab-3"
+
+[[semester.slots]]
+subject = "CAL"
+day = "wed"
+start = "09:00"
+end = "10:30"
+room = "B-204"
+
+[[semester.slots]]
+subject = "PHY"
+day = "thu"
+start = "10:30"
+end = "12:00"
+room = "A-101"
+
+# --- Summer Timetable (switch active_term = "summer" in config.toml) ---
+[[summer.slots]]
+subject = "CAL"
+day = "tue"
+start = "09:00"
+end = "11:00"
+room = "S-102"
+
+[[summer.slots]]
+subject = "CS"
+day = "thu"
+start = "09:00"
+end = "11:00"
+room = "Lab-1"
+
+# --- Dated Overrides (no need to edit weekly slots above) ---
+# action = "cancel" | "move" | "makeup"
+
+[[overrides]]
+date = "2026-12-24"
+action = "cancel"
+subject = "PHY"
+start = "10:30"
+
+[[overrides]]
+date = "2026-12-24"
+action = "makeup"
+subject = "CAL"
+start = "14:00"
+end = "15:30"
+room = "B-105"
+
+[[overrides]]
+date = "2026-12-28"
+action = "move"
+subject = "CAL"
+from_start = "09:00"
+start = "13:00"
+end = "14:30"
+room = "C-301"

@@ -1,0 +1,25 @@
+# Which timetable section to use: "semester" or "summer"
+active_term = "semester"
+
+# Folder name inside Uni/
+semester_name = "Fall-2026"
+
+# Matching grace window (minutes)
+grace_before_min = 15
+grace_after_min = 20
+
+# PDF settings
+pdf_max_edge = 2200
+pdf_jpeg_quality = 80
+
+# Paths (all paths live here)
+dcim_dir = "~/storage/dcim/Camera"
+uni_dir = "~/storage/shared/Uni"
+data_dir = "~/.local/share/notes"
+timetable_path = "~/.config/notes/timetable.toml"
+ledger_path = "~/.local/share/notes/ledger.db"
+queue_path = "~/.local/share/notes/queue.json"
+
+# rclone backup target (uses `rclone copy`, never `sync`)
+rclone_remote = "gdrive"
+rclone_folder = "UniBackup"
